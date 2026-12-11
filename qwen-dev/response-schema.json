@@ -1,0 +1,24 @@
+{
+  "anyOf": [
+    {
+      "type": "object",
+      "properties": {
+        "decision": {"const": "answer"},
+        "value": {"type": "string", "minLength": 1},
+        "citations": {"type": "array", "items": {"type": "string"}, "minItems": 1}
+      },
+      "required": ["decision", "value", "citations"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "decision": {"const": "abstain"},
+        "value": {"type": "null"},
+        "citations": {"const": []}
+      },
+      "required": ["decision", "value", "citations"],
+      "additionalProperties": false
+    }
+  ]
+}

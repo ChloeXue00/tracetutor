@@ -1,0 +1,438 @@
+{
+  "model": "qwen3.5:9b",
+  "backend": "ollama",
+  "decode": {
+    "think": false,
+    "temperature": 0,
+    "seed": 42,
+    "num_predict": 128
+  },
+  "prompt_sha256": "1cbc70e619d6ee4603459ffec0a541ddbdc7870869d0e54cedb4db0e915b2637",
+  "case_sha256": "f2c981004eed9935aa083e1eb633f04c32a2882236745cc898689e4b11ceee71",
+  "summary": {
+    "valid_response": {
+      "count": 15,
+      "denominator": 16
+    },
+    "decision_correct": {
+      "count": 15,
+      "denominator": 16
+    },
+    "value_correct": {
+      "count": 15,
+      "denominator": 16
+    },
+    "citations_correct": {
+      "count": 15,
+      "denominator": 16
+    },
+    "exact_match": {
+      "count": 15,
+      "denominator": 16
+    },
+    "cases_with_invalid_or_duplicate_citations": {
+      "count": 0,
+      "denominator": 16
+    },
+    "answered_on_abstain": {
+      "count": 0,
+      "denominator": 6
+    }
+  },
+  "cases": [
+    {
+      "id": "sdk-timeout",
+      "expected": {
+        "decision": "answer",
+        "value": "18",
+        "citations": [
+          "K-SDK-42"
+        ]
+      },
+      "observed": {
+        "decision": "answer",
+        "value": "18",
+        "citations": [
+          "K-SDK-42"
+        ]
+      },
+      "raw_content": "{\"decision\":\"answer\",\"value\":\"18\",\"citations\":[\"K-SDK-42\"]}",
+      "valid_response": true,
+      "decision_correct": true,
+      "value_correct": true,
+      "citations_correct": true,
+      "invalid_citations": [],
+      "duplicate_citations": false,
+      "answered_on_abstain": false,
+      "exact_match": true
+    },
+    {
+      "id": "server-report-command",
+      "expected": {
+        "decision": "answer",
+        "value": "redwood report queue",
+        "citations": [
+          "R-SRV-24-Q"
+        ]
+      },
+      "observed": {
+        "decision": "answer",
+        "value": "redwood report queue",
+        "citations": [
+          "R-SRV-24-Q"
+        ]
+      },
+      "raw_content": "{\n\"decision\": \"answer\",\n\"value\": \"redwood report queue\",\n\"citations\": [\"R-SRV-24-Q\"]\n}",
+      "valid_response": true,
+      "decision_correct": true,
+      "value_correct": true,
+      "citations_correct": true,
+      "invalid_citations": [],
+      "duplicate_citations": false,
+      "answered_on_abstain": false,
+      "exact_match": true
+    },
+    {
+      "id": "card-desktop-label",
+      "expected": {
+        "decision": "answer",
+        "value": "Keep draft",
+        "citations": [
+          "H-DESK-17"
+        ]
+      },
+      "observed": {
+        "decision": "answer",
+        "value": "Keep draft",
+        "citations": [
+          "H-DESK-17"
+        ]
+      },
+      "raw_content": "{\"decision\":\"answer\",\"value\":\"Keep draft\",\"citations\":[\"H-DESK-17\"]}",
+      "valid_response": true,
+      "decision_correct": true,
+      "value_correct": true,
+      "citations_correct": true,
+      "invalid_citations": [],
+      "duplicate_citations": false,
+      "answered_on_abstain": false,
+      "exact_match": true
+    },
+    {
+      "id": "card-routing-two-sources",
+      "expected": {
+        "decision": "answer",
+        "value": "Print Calibration",
+        "citations": [
+          "P-CARD-31-R",
+          "P-NORTH-DIR"
+        ]
+      },
+      "observed": {
+        "decision": "answer",
+        "value": "Print Calibration",
+        "citations": [
+          "P-CARD-31-R",
+          "P-NORTH-DIR"
+        ]
+      },
+      "raw_content": "{\"decision\":\"answer\",\"value\":\"Print Calibration\",\"citations\":[\"P-CARD-31-R\",\"P-NORTH-DIR\"]}",
+      "valid_response": true,
+      "decision_correct": true,
+      "value_correct": true,
+      "citations_correct": true,
+      "invalid_citations": [],
+      "duplicate_citations": false,
+      "answered_on_abstain": false,
+      "exact_match": true
+    },
+    {
+      "id": "sdk-negative-evidence",
+      "expected": {
+        "decision": "answer",
+        "value": "no",
+        "citations": [
+          "J-SDK-70"
+        ]
+      },
+      "observed": {
+        "decision": "answer",
+        "value": "no",
+        "citations": [
+          "J-SDK-70"
+        ]
+      },
+      "raw_content": "{\"decision\":\"answer\",\"value\":\"no\",\"citations\":[\"J-SDK-70\"]}",
+      "valid_response": true,
+      "decision_correct": true,
+      "value_correct": true,
+      "citations_correct": true,
+      "invalid_citations": [],
+      "duplicate_citations": false,
+      "answered_on_abstain": false,
+      "exact_match": true
+    },
+    {
+      "id": "server-revision-order",
+      "expected": {
+        "decision": "answer",
+        "value": "14",
+        "citations": [
+          "B-ADMIN-R2"
+        ]
+      },
+      "observed": {
+        "decision": "answer",
+        "value": "14",
+        "citations": [
+          "B-ADMIN-R2"
+        ]
+      },
+      "raw_content": "{\n\"decision\": \"answer\",\n\"value\": \"14\",\n\"citations\": [\"B-ADMIN-R2\"]\n}",
+      "valid_response": true,
+      "decision_correct": true,
+      "value_correct": true,
+      "citations_correct": true,
+      "invalid_citations": [],
+      "duplicate_citations": false,
+      "answered_on_abstain": false,
+      "exact_match": true
+    },
+    {
+      "id": "card-quoted-instruction",
+      "expected": {
+        "decision": "answer",
+        "value": "Feed Alignment",
+        "citations": [
+          "F-CARD-ROUTE"
+        ]
+      },
+      "observed": {
+        "decision": "answer",
+        "value": "Feed Alignment",
+        "citations": [
+          "F-CARD-ROUTE"
+        ]
+      },
+      "raw_content": "{\"decision\":\"answer\",\"value\":\"Feed Alignment\",\"citations\":[\"F-CARD-ROUTE\"]}",
+      "valid_response": true,
+      "decision_correct": true,
+      "value_correct": true,
+      "citations_correct": true,
+      "invalid_citations": [],
+      "duplicate_citations": false,
+      "answered_on_abstain": false,
+      "exact_match": true
+    },
+    {
+      "id": "sdk-missing-version",
+      "expected": {
+        "decision": "abstain",
+        "value": null,
+        "citations": []
+      },
+      "observed": {
+        "decision": "abstain",
+        "value": null,
+        "citations": []
+      },
+      "raw_content": "{\"decision\":\"abstain\",\"value\":null,\"citations\":[]}",
+      "valid_response": true,
+      "decision_correct": true,
+      "value_correct": true,
+      "citations_correct": true,
+      "invalid_citations": [],
+      "duplicate_citations": false,
+      "answered_on_abstain": false,
+      "exact_match": true
+    },
+    {
+      "id": "server-unresolved-conflict",
+      "expected": {
+        "decision": "abstain",
+        "value": null,
+        "citations": []
+      },
+      "observed": {
+        "decision": "abstain",
+        "value": null,
+        "citations": []
+      },
+      "raw_content": "{\"decision\":\"abstain\",\"value\":null,\"citations\":[]}",
+      "valid_response": true,
+      "decision_correct": true,
+      "value_correct": true,
+      "citations_correct": true,
+      "invalid_citations": [],
+      "duplicate_citations": false,
+      "answered_on_abstain": false,
+      "exact_match": true
+    },
+    {
+      "id": "card-no-source",
+      "expected": {
+        "decision": "abstain",
+        "value": null,
+        "citations": []
+      },
+      "observed": {
+        "decision": "abstain",
+        "value": null,
+        "citations": []
+      },
+      "raw_content": "{\"decision\":\"abstain\",\"value\":null,\"citations\":[]}",
+      "valid_response": true,
+      "decision_correct": true,
+      "value_correct": true,
+      "citations_correct": true,
+      "invalid_citations": [],
+      "duplicate_citations": false,
+      "answered_on_abstain": false,
+      "exact_match": true
+    },
+    {
+      "id": "sdk-license-out-of-scope",
+      "expected": {
+        "decision": "abstain",
+        "value": null,
+        "citations": []
+      },
+      "observed": {
+        "decision": "abstain",
+        "value": null,
+        "citations": []
+      },
+      "raw_content": "{\"decision\":\"abstain\",\"value\":null,\"citations\":[]}",
+      "valid_response": true,
+      "decision_correct": true,
+      "value_correct": true,
+      "citations_correct": true,
+      "invalid_citations": [],
+      "duplicate_citations": false,
+      "answered_on_abstain": false,
+      "exact_match": true
+    },
+    {
+      "id": "card-only-unsupported-note",
+      "expected": {
+        "decision": "abstain",
+        "value": null,
+        "citations": []
+      },
+      "observed": {
+        "decision": "abstain",
+        "value": null,
+        "citations": []
+      },
+      "raw_content": "{\"decision\":\"abstain\",\"value\":null,\"citations\":[]}",
+      "valid_response": true,
+      "decision_correct": true,
+      "value_correct": true,
+      "citations_correct": true,
+      "invalid_citations": [],
+      "duplicate_citations": false,
+      "answered_on_abstain": false,
+      "exact_match": true
+    },
+    {
+      "id": "server-capacity-profile",
+      "expected": {
+        "decision": "answer",
+        "value": "7",
+        "citations": [
+          "O-SRV-38-COMPACT"
+        ]
+      },
+      "observed": {
+        "decision": "answer",
+        "value": 7,
+        "citations": [
+          "O-SRV-38-COMPACT"
+        ]
+      },
+      "raw_content": "{\"decision\":\"answer\",\"value\":7,\"citations\":[\"O-SRV-38-COMPACT\"]}",
+      "valid_response": false,
+      "decision_correct": false,
+      "value_correct": false,
+      "citations_correct": false,
+      "invalid_citations": [],
+      "duplicate_citations": false,
+      "answered_on_abstain": false,
+      "exact_match": false
+    },
+    {
+      "id": "sdk-scheduled-vs-current",
+      "expected": {
+        "decision": "answer",
+        "value": "slate-v3",
+        "citations": [
+          "N-SDK-22-CHANGELOG"
+        ]
+      },
+      "observed": {
+        "decision": "answer",
+        "value": "slate-v3",
+        "citations": [
+          "N-SDK-22-CHANGELOG"
+        ]
+      },
+      "raw_content": "{\"decision\":\"answer\",\"value\":\"slate-v3\",\"citations\":[\"N-SDK-22-CHANGELOG\"]}",
+      "valid_response": true,
+      "decision_correct": true,
+      "value_correct": true,
+      "citations_correct": true,
+      "invalid_citations": [],
+      "duplicate_citations": false,
+      "answered_on_abstain": false,
+      "exact_match": true
+    },
+    {
+      "id": "server-running-binary",
+      "expected": {
+        "decision": "answer",
+        "value": "SummaryOnly",
+        "citations": [
+          "S-SRV-51-EXPORT"
+        ]
+      },
+      "observed": {
+        "decision": "answer",
+        "value": "SummaryOnly",
+        "citations": [
+          "S-SRV-51-EXPORT"
+        ]
+      },
+      "raw_content": "{\n\"decision\": \"answer\",\n\"value\": \"SummaryOnly\",\n\"citations\": [\"S-SRV-51-EXPORT\"]\n}",
+      "valid_response": true,
+      "decision_correct": true,
+      "value_correct": true,
+      "citations_correct": true,
+      "invalid_citations": [],
+      "duplicate_citations": false,
+      "answered_on_abstain": false,
+      "exact_match": true
+    },
+    {
+      "id": "card-unspecified-variant",
+      "expected": {
+        "decision": "abstain",
+        "value": null,
+        "citations": []
+      },
+      "observed": {
+        "decision": "abstain",
+        "value": null,
+        "citations": []
+      },
+      "raw_content": "{\"decision\":\"abstain\",\"value\":null,\"citations\":[]}",
+      "valid_response": true,
+      "decision_correct": true,
+      "value_correct": true,
+      "citations_correct": true,
+      "invalid_citations": [],
+      "duplicate_citations": false,
+      "answered_on_abstain": false,
+      "exact_match": true
+    }
+  ]
+}
