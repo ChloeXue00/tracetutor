@@ -43,6 +43,8 @@ Answer the technical support question using only the supplied source excerpts as
 
 中间一版只答对了 13 题。修复数字格式时，有三道拒答题多带了引用。完整过程见[六轮实验记录](qwen-dev/README.md)。这些题参与了调试，结果只说明同题回归表现，无法据此推断新工单的正确率。
 
+**中文对照实验**　[切换材料来源，看模型会不会改口](https://chloexue00.github.io/tracetutor/authority.html)。同一条换货说明，分别放进匿名留言和官方指南。另附[四个条件的原始记录和 Dify 代码节点](experiments/authority-zh/)，单独计分。
+
 ## 在本机批量复测
 
 使用 Python 3。第一条命令只校验题库，第二条需要在本地运行 Ollama 并安装对应模型。第三条把已有的 JSON 结果转成 HTML 报告。

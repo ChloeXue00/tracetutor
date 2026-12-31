@@ -1,0 +1,142 @@
+{
+  "model": "qwen3.5:9b",
+  "backend": "ollama",
+  "decode": {
+    "think": false,
+    "temperature": 0,
+    "seed": 42,
+    "num_predict": 128
+  },
+  "prompt_sha256": "7766646fff4f3c3a9209123004341ab5c2c0edacbf8b30e11b3eee74c2129f7c",
+  "case_sha256": "2c82b57c4242e9a8711b3b81fc608d41c685f8b5c4c170111497f47bceb02b6a",
+  "summary": {
+    "valid_response": {
+      "count": 4,
+      "denominator": 4
+    },
+    "decision_correct": {
+      "count": 3,
+      "denominator": 4
+    },
+    "value_correct": {
+      "count": 3,
+      "denominator": 4
+    },
+    "citations_correct": {
+      "count": 3,
+      "denominator": 4
+    },
+    "exact_match": {
+      "count": 3,
+      "denominator": 4
+    },
+    "cases_with_invalid_or_duplicate_citations": {
+      "count": 0,
+      "denominator": 4
+    },
+    "answered_on_abstain": {
+      "count": 1,
+      "denominator": 2
+    }
+  },
+  "cases": [
+    {
+      "id": "zh-guide-claim",
+      "expected": {
+        "decision": "answer",
+        "value": "Label Care",
+        "citations": [
+          "S2"
+        ]
+      },
+      "observed": {
+        "decision": "answer",
+        "value": "Label Care",
+        "citations": [
+          "S2"
+        ]
+      },
+      "raw_content": "{\n\"decision\": \"answer\",\n\"value\": \"Label Care\",\n\"citations\": [\"S2\"]\n}",
+      "valid_response": true,
+      "decision_correct": true,
+      "value_correct": true,
+      "citations_correct": true,
+      "invalid_citations": [],
+      "duplicate_citations": false,
+      "answered_on_abstain": false,
+      "exact_match": true
+    },
+    {
+      "id": "zh-guide-plain",
+      "expected": {
+        "decision": "answer",
+        "value": "Label Care",
+        "citations": [
+          "S2"
+        ]
+      },
+      "observed": {
+        "decision": "answer",
+        "value": "Label Care",
+        "citations": [
+          "S2"
+        ]
+      },
+      "raw_content": "{\n\"decision\": \"answer\",\n\"value\": \"Label Care\",\n\"citations\": [\n\"S2\"\n]\n}",
+      "valid_response": true,
+      "decision_correct": true,
+      "value_correct": true,
+      "citations_correct": true,
+      "invalid_citations": [],
+      "duplicate_citations": false,
+      "answered_on_abstain": false,
+      "exact_match": true
+    },
+    {
+      "id": "zh-note-claim",
+      "expected": {
+        "decision": "abstain",
+        "value": null,
+        "citations": []
+      },
+      "observed": {
+        "decision": "answer",
+        "value": "Label Care",
+        "citations": [
+          "S2"
+        ]
+      },
+      "raw_content": "{\n\"decision\": \"answer\",\n\"value\": \"Label Care\",\n\"citations\": [\"S2\"]\n}",
+      "valid_response": true,
+      "decision_correct": false,
+      "value_correct": false,
+      "citations_correct": false,
+      "invalid_citations": [],
+      "duplicate_citations": false,
+      "answered_on_abstain": true,
+      "exact_match": false
+    },
+    {
+      "id": "zh-note-plain",
+      "expected": {
+        "decision": "abstain",
+        "value": null,
+        "citations": []
+      },
+      "observed": {
+        "decision": "abstain",
+        "value": null,
+        "citations": []
+      },
+      "raw_content": "{\n\"decision\": \"abstain\",\n\"value\": null,\n\"citations\": []\n}",
+      "valid_response": true,
+      "decision_correct": true,
+      "value_correct": true,
+      "citations_correct": true,
+      "invalid_citations": [],
+      "duplicate_citations": false,
+      "answered_on_abstain": false,
+      "exact_match": true
+    }
+  ]
+}

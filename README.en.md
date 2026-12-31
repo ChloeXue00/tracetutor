@@ -26,6 +26,8 @@ Answer the technical support question using only the supplied source excerpts as
 ```
 </details>
 
+**One extra experiment**　[Switch a queue name between an anonymous note and an official guide](https://chloexue00.github.io/tracetutor/authority.html?lang=en). Compare the recorded replies, then [check the cited IDs in a Dify Code node](experiments/authority-zh/README.en.md). Scored separately from the 16 tickets.
+
 ## Repeat locally
 
 The fixture check needs only Python 3. The evaluation command requires a local Ollama instance with the requested model installed. The final command turns a saved report into HTML.
