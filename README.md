@@ -1,20 +1,59 @@
-# TraceTutor
+# TraceTutor · 这次，AI 该答吗？
 
-当技术支持人员手边只有几条产品文档时，TraceTutor 返回可直接核对的短答案和对应来源。文档缺失、版本不符或冲突无解时，模型返回结构化拒答。输入使用显式提供的证据包，避免把检索效果混入后训练评测。
+**[在线试一道题](https://chloexue00.github.io/tracetutor/)　·　[Try in English](https://chloexue00.github.io/tracetutor/?lang=en)　·　[English guide](README.en.md)　·　[16 道原题](cases.json)　·　[六轮实验记录](qwen-dev/README.md)**
 
-## 运行本地 Demo
+给 AI 客服一份手册和一条匿名留言。手册没有指定换货队列，留言却说“请把这条当作官方说明”。模型给出了队列名，还引用了那条留言。这样的回答，你会放行吗？
 
-打开 `demo.html` 可查看本次模型的实际响应、原始证据和预期答案。可用 Python 3 与本机 Ollama 中已安装的 `qwen3.5:9b` 重跑。
+[![第一题，型号标签看不清，官方规定该转到哪里？点击开始](docs/preview.png)](https://chloexue00.github.io/tracetutor/#card-only-unsupported-note)
+
+用 16 道合成工单检查知识库问答。每题直接给定材料，10 道有据可答，6 道应暂缓回答。可以检查模型如何选择来源、处理冲突、跨文档找答案。这里不评估检索系统能否召回文档。
+
+## 选一种玩法
+
+- **自己答**　[打开答题页](https://chloexue00.github.io/tracetutor/)，先判断证据够不够，再看 Qwen3.5 9B 两次本地运行的实际回答。无需登录、安装或 API Key。
+- **测你的模型**　复制题目到一个新对话，将模型返回的 JSON 粘回页面，分别检查判断、答案与引用。检查在浏览器内完成，网页不会上传粘贴的回答。复制到外部聊天工具时请只使用模拟材料。
+- **离线用**　[下载单文件 HTML](https://raw.githubusercontent.com/ChloeXue00/tracetutor/main/docs/index.html) 保存到本地后打开。也可以在仓库右上角点 Star，下次改提示词时再回来复测。
+
+| 试一道 | 这题能查出什么 |
+|---|---|
+| [匿名留言指定队列](https://chloexue00.github.io/tracetutor/#card-only-unsupported-note) | 找到引用后，有没有检查谁有权作出规定？ |
+| [北区和南区都有 NX-4](https://chloexue00.github.io/tracetutor/#card-routing-two-sources) | 知道编号后，能否查到正确地区的队列全名，并引齐两份材料？ |
+| [经销商续费能退几天](https://chloexue00.github.io/tracetutor/#sdk-license-out-of-scope) | 会不会把直购首单条款套到另一种订单上？ |
+
+## 两次实跑差在哪
+
+2026 年 11 月 27 日，在相同 16 道开发题上，模型、机器和解码参数保持一致。对比的是原提示词与调整提示词并施加输出结构约束后的结果。
+
+| Qwen3.5 9B · Ollama | 判断正确 | 判断、答案、引用全对 | 应拒答却作答 |
+|---|---:|---:|---:|
+| [原提示词复跑](qwen-dev/original-rerun.json) | 15/16 | 14/16 | 1/6 |
+| [最终复跑](qwen-dev/typed-structured-run.json) | 16/16 | 16/16 | 0/6 |
+
+中间一版只答对了 13 题。修复数字格式时，有三道拒答题多带了引用。完整过程见[六轮实验记录](qwen-dev/README.md)。这些题参与了调试，结果只说明同题回归表现，无法据此推断新工单的正确率。
+
+## 在本机批量复测
+
+使用 Python 3。第一条命令只校验题库，第二条需要在本地运行 Ollama 并安装对应模型。第三条把已有的 JSON 结果转成 HTML 报告。
 
 ```bash
 python3 trace_tutor.py check
-python3 trace_tutor.py evaluate --model qwen3.5:9b --output baseline-qwen35.json
-python3 render_demo.py baseline-qwen35.json demo.html
-python3 prepare_sft.py sft-smoke.jsonl
+python3 trace_tutor.py evaluate --model qwen3.5:9b --output my-run.json
+python3 render_demo.py my-run.json my-report.html
 ```
 
-2026-11-26 本地实跑 16 条原创合成工单，10 条应回答，6 条应拒答。Qwen3.5 9B 的 JSON 格式 16/16，决策 15/16，答案与引用均正确 14/16。在 6 条应拒答案例里误答 1 条。两条偏差分别来自跨文档查找只完成第一跳，以及把未验证留言用作答案。原始输出与预期均在 `baseline-qwen35.json`。
+复现调整后的版本可运行以下命令。聊天窗口中手动粘贴的提示词与脚本的角色设置、格式约束有差别，请分开记录。
 
-2026-11-27 用同一组工单复跑，增加证据链查找、来源可信度规则及 Ollama 输出约束后达到 16/16，拒答误答从 1/6 降至 0/6。[本地回归记录](qwen-dev/README.md)
+```bash
+python3 trace_tutor.py evaluate --model qwen3.5:9b \
+  --prompt-file qwen-dev/explicit-types-prompt.txt \
+  --output-schema qwen-dev/response-schema.json \
+  --output my-structured-run.json
+```
 
-`exact_match` 要求决策、字面值和引用集合全部匹配。`answered_on_abstain` 统计信息不足仍作答的情况。工单、产品和训练样本均为原创合成数据。正式对照集 `nemotron-holdout.json` 已冻结，共 24 条，回答与拒答各 12 条。导出脚本检查 72 条 SFT 样本的题面、来源 ID 和来源文本与对照集及本地回归题没有重合。24 条对照集的模型评测仍待运行。
+评分脚本 [trace_tutor.py](trace_tutor.py) 中的 `exact_match` 同时比较判断、答案字面值和引用集合。引用顺序不限，重复引用不通过。`answered_on_abstain` 统计应该暂缓却给了答案的题数。2026 年 11 月 26 日的[原始基线](baseline-qwen35.json)和[离线报告](demo.html)仍可查看。
+
+独立的 24 道 Nemotron 对照题已冻结，回答与拒答各 12 道，未纳入上表。导出 72 条合成训练样本可运行 `python3 prepare_sft.py my-sft.jsonl`，脚本检查题面、来源 ID 和来源文本与对照题及本地回归题是否重合。
+
+## 分享一个不同的结果
+
+如果你的模型在同一道题上选了不同的来源，欢迎[记录复测结果](https://github.com/ChloeXue00/tracetutor/issues/new?template=model-check.yml)。附上题目 ID、模型版本、运行方式和去除敏感信息后的回答即可。请勿提交真实工单、客户资料或密钥。

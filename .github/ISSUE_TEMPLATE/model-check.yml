@@ -1,0 +1,38 @@
+name: "复测记录 · Model check"
+description: "用一道合成工单分享模型的不同表现。Share one result on a synthetic ticket."
+title: "[Model check] "
+body:
+  - type: markdown
+    attributes:
+      value: "仅使用公开合成题。不要粘贴密钥、个人资料、真实工单或内部文档。Use synthetic inputs only. Remove private data and secrets."
+  - type: input
+    id: ticket
+    attributes:
+      label: "题目链接或 ID · Case link or ID"
+      placeholder: "card-only-unsupported-note"
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: "模型与版本 · Model and version"
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: "运行方式 · Run mode"
+      options:
+        - "复制到新对话 · Manual chat"
+        - "原提示词脚本 · Script with original prompt"
+        - "调整提示词和输出约束 · Revised prompt and schema"
+        - "其他 · Other"
+    validations:
+      required: true
+  - type: textarea
+    id: observation
+    attributes:
+      label: "回答与观察 · Redacted output and observation"
+      description: "是判断、答案还是引用有差异？Which decision, value or citation differed?"
+    validations:
+      required: true
