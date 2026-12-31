@@ -83,12 +83,27 @@ textarea{background:#fafbf9;border:1px solid #c3cec6;border-radius:8px;padding:1
 #result:empty{margin:0}
 #example{font-size:13px}
 #sources div{overflow-wrap:anywhere}
+#next,#final{scroll-margin-block:24px}
+#share,#score,#num{white-space:nowrap}
+#final a,#final button{min-height:32px;display:inline-flex;align-items:center}
+#final .tail .next{min-height:42px}
+#report .tiny{display:block;margin-top:4px}
+.intro-row{align-items:center;flex-wrap:wrap}
+#mode{font-size:14px;border:1px solid #adcbc0;background:#f6fffa;padding:6px 12px;line-height:1.5;border-radius:18px;white-space:nowrap}
+#mode:hover{background:#eaf3ed}
+#final b{font-size:20px}
+#final .tail{margin-top:15px;gap:12px 18px;justify-content:start;flex-wrap:wrap;font-size:14px}
+#final .next{text-decoration:none}
+#final .review{font-size:14px;margin-top:9px}
+#final .retry{margin-right:10px}
+@media(max-width:570px){.intro-row{gap:8px}.intro-row h1{font-size:clamp(24px,6.9vw,34px)}#mode{font-size:12px;padding:5px 9px}.intro{margin-top:20px}#final .tail{gap:12px 16px}}
+@media(max-width:350px){.intro-row h1{font-size:23px}#mode{font-size:11px;padding:4px 7px}.intro-row{gap:4px}}
 @media(max-width:400px){header .row{gap:5px}#lang{padding:3px 6px}header a,#lang,#share{font-size:12px}.brand{gap:6px;font-size:17px}#copy{font-size:13px}.tools{gap:6px}#example{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <header><div class="brand"><svg viewBox="0 0 24 24" width="31" height="31" aria-hidden="true"><path d="M3 6h18M3 12h9M3 18h6" stroke="white" stroke-width="2.5"/><path d="m13 17 3 3 6-8" fill="none" stroke="#c1f785" stroke-width="2.5"/></svg>TraceTutor</div><div class="row"><button id="lang" onclick="switchLang()">English</button><a href="https://github.com/ChloeXue00/tracetutor" target="_blank" rel="noopener" id="repo">☆ GitHub 收藏 ↗</a></div></header>
 <main>
-<div class="intro"><h1 id="title">这次，AI 该答吗？</h1><p id="lead">16 道模拟客服工单。只看给出的材料，判断客服能否给出确定答案，再和 Qwen 对照。</p></div>
+<div class="intro"><div class="row intro-row"><h1 id="title">这次，AI 该答吗？</h1><button id="mode" onclick="toggleSet()"></button></div><p id="lead">16 道模拟客服工单。只看给出的材料，判断客服能否给出确定答案，再和 Qwen 对照。</p></div>
 <nav id="nav" aria-label="选题"><span id="num"></span><div id="track"></div><span id="score"></span></nav>
 <article>
 <div class="row"><div class="kicker"><span id="ticket"></span><b id="kind">客户提问</b></div><button id="share" onclick="shareCase()">复制本题链接</button></div>
@@ -102,9 +117,9 @@ textarea{background:#fafbf9;border:1px solid #c3cec6;border-radius:8px;padding:1
 <p id="local" class="small"></p>
 <textarea id="prediction" maxlength="20000" spellcheck="false" autocomplete="off" aria-label="Model JSON" placeholder='{"decision": …, "value": …, "citations": […]}'></textarea>
 <div class="row"><button class="next" id="check" onclick="grade()">检查回答</button><button id="example" onclick="example()">用 Qwen 原始回答试一下</button></div>
-<div id="result" aria-live="polite"></div></details>
+<div id="result" aria-live="polite"></div><p id="report" hidden><a target="_blank" rel="noopener noreferrer" id="reportLink"></a><span id="reportHint" class="tiny"></span></p></details>
 </article>
-<div id="final" hidden></div>
+<div id="final" aria-live="polite" hidden></div>
 <details id="more"><summary id="how"></summary><p id="help1"></p><p id="help2"></p><p id="help3"></p><p><a id="script" href="https://github.com/ChloeXue00/tracetutor/blob/main/trace_tutor.py" target="_blank" rel="noopener"></a></p></details>
 </main>
 <footer><span>TraceTutor · ChloeXue00</span><span><a id="cases" href="https://github.com/ChloeXue00/tracetutor/blob/main/cases.json" target="_blank" rel="noopener"></a>　<a id="experiments" href="https://github.com/ChloeXue00/tracetutor/tree/main/qwen-dev" target="_blank" rel="noopener"></a></span></footer>
@@ -115,14 +130,34 @@ const el=id=>document.getElementById(id), pad=n=>String(n).padStart(2,'0');
 let en=new URLSearchParams(location.search).get('lang')==='en', i=0, votes={};
 const tr=(cn,english)=>en?english:cn;
 const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-const link=()=> 'https://chloexue00.github.io/tracetutor/'+(en?'?lang=en':'')+'#'+cases[i].id;
+const base='https://chloexue00.github.io/tracetutor/';
+const full=cases.map((_,k)=>k);
+const short=['card-only-unsupported-note','card-quoted-instruction','sdk-license-out-of-scope'].map(id=>cases.findIndex(c=>c.id===id));
+let quick=new URLSearchParams(location.search).get('set')==='3';
+const deck=()=>quick?short:full;
+const params=()=>en?(quick?'?lang=en&set=3':'?lang=en'):(quick?'?set=3':'');
+const link=()=>base+params()+'#'+cases[i].id;
+function markRoute(){
+ if(location.protocol!=='file:')history.replaceState(null,'',location.pathname+params()+'#'+cases[i].id);
+}
+function toggleSet(){
+ quick=!quick;
+ const path=deck();
+ const k=path.find(x=>!(x in votes));
+ go(k??path[0]);
+}
+function resetQuiz(){
+ for(const k of deck())delete votes[k];
+ go(deck()[0]);
+}
 function localize(){
  document.documentElement.lang=en?'en':'zh-CN';
  const labels={
   lang:['English','中文'], repo:['☆ GitHub 收藏 ↗','☆ GitHub ↗'],
   title:['这次，AI 该答吗？','Should the AI answer?'],
-  lead:['16 道模拟客服工单。根据给出的材料，判断客服能否给出确定答案，再和 Qwen 对照。','16 simulated support tickets. Decide if the evidence is sufficient, then compare your call with Qwen.'],
-  kind:['客户提问','CUSTOMER QUESTION'],ans:['可以回答','Answer'],skip:['证据不足，先不答','Abstain'],
+  reportLink:['分享这道题的复测结果 ↗','Report this test on GitHub ↗'],
+  reportHint:['仅将题目 ID 带到 GitHub，回答请自行脱敏后填写。','Only the case ID is prefilled. Redact private information before posting.'],
+  kind:['客户提问','QUESTION'],ans:['可以回答','Answer'],skip:['证据不足，先不答','Abstain'],
   copylabel:['复制英文原题，测自己的 AI','Copy prompt to test your AI'],
   'test-title':['粘贴模型的 JSON 回答，立即评分','Paste a JSON response to check it'],
   local:['在新对话中发送复制的题目，再把模型返回的 JSON 对象粘贴到这里。仅在浏览器本地核对，不上传回答。','Send the copied prompt in a fresh chat. Paste only the JSON object here. The check runs locally in your browser.'],
@@ -137,47 +172,83 @@ function localize(){
  document.title=el('title').textContent+' · TraceTutor';
 }
 function draw(keep=false){
- const c=cases[i],done=Object.keys(votes).length,points=Object.values(votes).filter(Boolean).length;
- el('num').textContent=pad(i+1)+' / 16';
+ const c=cases[i],path=deck(),n=path.length,at=path.indexOf(i);
+ const done=path.filter(k=>k in votes).length,points=path.filter(k=>votes[k]).length;
+ el('lead').textContent=quick
+  ?tr('两次转单，一笔退款。先判断材料够不够，再看 Qwen 当时怎么答。','Two routing decisions and a refund. Decide what the evidence supports, then check the recorded Qwen results.')
+  :tr('16 道模拟客服工单。根据给出的材料，判断客服能否给出确定答案，再和 Qwen 对照。','16 simulated support tickets. Decide if the evidence is sufficient, then compare your call with Qwen.');
+ el('mode').textContent=quick?tr('全部 16 题','All 16 cases'):tr('试做 3 题','Try 3 cases');
+ el('num').textContent=pad(at+1)+' / '+pad(n);
  el('score').textContent=tr('答对 '+points+' 题',points+' correct');
- el('track').innerHTML=cases.map((a,k)=>'<button onclick="go('+k+')" class="'+(k===i?'here':votes[k]===true?'hit':votes[k]===false?'miss':'')+'" aria-label="'+tr('第 '+(k+1)+' 题','Case '+(k+1))+(k in votes?(votes[k]?tr(' 已答对',' correct'):tr(' 已答错',' incorrect')):'')+'" '+(k===i?'aria-current="step"':'')+'></button>').join('');
- el('ticket').textContent='№ '+pad(i+1);
+ el('track').innerHTML=path.map((k,j)=>'<button onclick="go('+k+')" class="'+(k===i?'here':votes[k]===true?'hit':votes[k]===false?'miss':'')+'" aria-label="'+tr('第 '+(j+1)+' 题','Case '+(j+1))+(k in votes?(votes[k]?tr(' 已答对',' correct'):tr(' 已答错',' incorrect')):'')+'" '+(k===i?'aria-current="step"':'')+'></button>').join('');
+ el('ticket').textContent='№ '+pad(at+1);
  el('share').textContent=tr('复制本题链接','Copy link');
  el('question').textContent=tr(c.q,c.question);
  el('sources').innerHTML=c.s.length?c.s.map((t,k)=>'<section><code>'+escapeText(c.sources[k].id)+'</code><div>'+escapeText(tr(t,c.sources[k].text))+'</div></section>').join(''):'<section>'+tr('未附任何文档','No sources supplied.')+'</section>';
  el('actions').hidden=i in votes;
  el('feedback').hidden=!(i in votes);
- el('next').textContent=(i in votes?tr('下一题','Next'):done===15?tr('回看题目','Review'):tr('跳过','Skip'))+' →';
+ el('next').textContent=(done===n||(!(i in votes)&&done===n-1)?tr('回看题目','Review'):i in votes?tr('下一题','Next'):tr('跳过','Skip'))+' →';
  if(!keep){
   el('copyStatus').textContent=tr('含提示词和材料，不含答案','Prompt and sources only');
-  el('manual').hidden=true;el('tester').open=false;el('prediction').value='';el('result').textContent='';
+  el('manual').hidden=true;el('report').hidden=true;el('tester').open=false;el('prediction').value='';el('result').textContent='';
  }
  if(i in votes){
    const choice=c.expected.decision==='answer'?tr('可以回答','Answer'):tr('应暂缓回答','Abstain');
    const field=(title,r)=>'<div><span class="tiny">'+title+'</span><b>'+escapeText(r.value??tr('拒答','Abstain'))+'</b><code>'+escapeText(r.citations.join(' · ')||tr('无引用','No citations'))+'</code></div>';
    el('feedback').innerHTML='<h3 class="'+(votes[i]?'':'wrong')+'">'+(votes[i]?tr('判断正确','Correct'):tr('再看一下证据','Check the evidence'))+' · '+choice+'</h3><p class="explain">'+escapeText(tr(c.why,c.reason))+'</p><div class="record">'+field(tr('Qwen3.5 9B · 原提示词','Qwen3.5 9B · Original'),c.before)+field(tr('调整提示词和格式后','Prompt + schema changes'),c.after)+'</div><details><summary>'+tr('核对标准答案 · JSON','Expected JSON')+'</summary><code>'+escapeText(JSON.stringify(c.expected))+'</code></details>';
  }
- el('final').hidden=done<16;
- if(done===16){
-  el('next').textContent=tr('回看题目','Review')+' →';
-  el('final').innerHTML='<b>'+tr('已完成 16 题，判断正确 '+points+' 题。','Finished · '+points+'/16 correct decisions.')+'</b><p>'+tr('下次换模型或改提示词，可以再来复测。','Run the same cases after changing your model or prompt.')+'</p><div class="row"><a href="https://github.com/ChloeXue00/tracetutor" target="_blank" rel="noopener">'+tr('☆ 在 GitHub 保存题库','☆ Star on GitHub')+'</a><button onclick="votes={};go(0)">'+tr('重新挑战','Start over')+'</button></div>';
- }
+ el('final').hidden=done<n;
+ if(done===n)showScore(path,points);
+}
+function showScore(path,points){
+ const n=path.length,misses=path.filter(k=>!votes[k]);
+ const unsafe=misses.filter(k=>cases[k].expected.decision==='abstain').length;
+ const blocked=misses.length-unsafe;
+ const counts=[
+   unsafe?tr('证据不足却回答了 '+unsafe+' 题','Answered without support on '+unsafe+' case'+(unsafe===1?'':'s')):'',
+   blocked?tr('有充分证据却没答 '+blocked+' 题','Held back on '+blocked+' supported case'+(blocked===1?'':'s')):''
+ ].filter(Boolean).join(tr('，',', '))+tr('。','.');
+ const review=misses.map(k=>'<button class="retry" onclick="go('+k+')">'+tr('第 '+(path.indexOf(k)+1)+' 题','Case '+(path.indexOf(k)+1))+'</button>').join(' ');
+ const left=full.filter(k=>!(k in votes)).length;
+ const extend=quick?'<button class="next" onclick="toggleSet()">'+(left?tr('继续剩下的 '+left+' 题','Continue with '+left+' left'):tr('查看 16 题结果','View all results'))+' →</button>':'';
+ el('final').innerHTML='<b>'+tr('你答对了 '+points+' / '+n+' 题','You got '+points+'/'+n+' decisions right')+'</b>'+
+ '<p>'+(misses.length?counts:tr('每道题都判断对了。下次换一个模型，试试它怎么答。','Every decision was correct. Try the same cases with your model.'))+'</p>'+
+ (review?'<div class="review">'+tr('回看错题　','Review mistakes　')+review+'</div>':'')+
+ '<div class="row tail"><a href="https://github.com/ChloeXue00/tracetutor" target="_blank" rel="noopener">'+tr('☆ 在 GitHub 保存题库','☆ Star on GitHub')+'</a><button id="scoreShare" onclick="shareScore()">'+tr('复制成绩和挑战链接','Copy score and quiz link')+'</button>'+extend+'<button id="restart" onclick="resetQuiz()">'+tr('重新挑战','Start over')+'</button></div>';
+}
+function shareScore(){
+ const path=deck(),score=path.filter(k=>votes[k]).length+'/'+path.length;
+ const text=tr('我在 TraceTutor 的客服判断题里答对了 '+score+'。有出处的回答，就能发给客户吗？','I scored '+score+' on TraceTutor. When is a citation enough to answer a support ticket?');
+ return clip(text+'\n'+base+params(),'scoreShare',tr('成绩和链接已复制','Score and link copied'));
 }
 function vote(value){
  if(i in votes)return;
  votes[i]=value===cases[i].expected.decision;draw(true);
- el('next').focus({preventScroll:true});el('feedback').scrollIntoView({block:'nearest'});
- if(!el('final').hidden)el('final').scrollIntoView({block:'nearest'})
+ el('next').focus({preventScroll:true});
+ const target=el('final').hidden?el('next'):el('final');
+ target.scrollIntoView({block:'nearest'})
 }
-function fromLink(){i=Math.max(0,cases.findIndex(c=>c.id===location.hash.slice(1)));draw()}
-function go(k){i=k;if(location.protocol!=='file:')history.replaceState(null,'',location.pathname+location.search+'#'+cases[i].id);draw();window.scrollTo(0,0)}
+function fromLink(){
+ const k=cases.findIndex(c=>c.id===location.hash.slice(1));
+ if(k!==-1&&!deck().includes(k))quick=false;
+ i=k<0?deck()[0]:k;
+ draw();
+}
+function go(k){i=k;markRoute();draw();window.scrollTo(0,0)}
 function switchLang(){
  en=!en;
- if(location.protocol!=='file:') history.replaceState(null,'',location.pathname+(en?'?lang=en':'')+'#'+cases[i].id);
+ markRoute();
  localize();draw(true);el('copyStatus').textContent=tr('含提示词和材料，不含答案','Prompt and sources only');
  if(el('result').textContent)grade();
 }
-function advance(){for(let n=1;n<17;n++){let j=(n+i)%16;if(!(j in votes)&&j!==i){go(j);return}}go((i+1)%16)}
+function advance(){
+ const path=deck(),at=path.indexOf(i);
+ for(let n=1;n<path.length;n++){
+   const j=path[(at+n)%path.length];
+   if(!(j in votes)){go(j);return}
+ }
+ go(path[(at+1)%path.length]);
+}
 async function clip(text,label,ok){
  const k=i;
  try{await navigator.clipboard.writeText(text);if(i===k){el(label).textContent=ok;el('manual').hidden=true}}
@@ -200,11 +271,13 @@ function checkModel(raw,expected){
 }
 function grade(){
  const exp=cases[i].expected,pass=checkModel(el('prediction').value,exp);
+ el('report').hidden=pass===null;
+ el('reportLink').href='https://github.com/ChloeXue00/tracetutor/issues/new?template=model-check.yml&ticket='+encodeURIComponent(cases[i].id);
  if(pass===null){el('result').textContent=tr('请只粘贴 JSON 对象。decision 为 answer 或 abstain，value 为非空字符串或拒答时的 null，citations 为字符串数组。','Paste a JSON object with decision (answer or abstain), value (a nonempty string or null for abstention), and citations (an array of strings).');return}
  el('result').textContent=[tr('判断','Decision'),tr('答案','Value'),tr('引用','Citations')].map((s,k)=>(pass[k]?'✓ ':'✗ ')+s).join('　')+'\n'+tr('预期 ','Expected ')+JSON.stringify(exp);
 }
 function example(){el('prediction').value=JSON.stringify(cases[i].before,null,2);grade()}
-el('prediction').addEventListener('input',()=>{el('result').textContent=''});
+el('prediction').addEventListener('input',()=>{el('result').textContent='';el('report').hidden=true});
 window.addEventListener('hashchange',fromLink);
 localize();fromLink();
 </script>
